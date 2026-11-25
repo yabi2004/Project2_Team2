@@ -8,8 +8,8 @@ Network intrusion detection with CIC-IDS2017 and phishing detection with PhiUSII
 
 | Notebook | Task | Results |
 |---|---|---|
-| [CIC-IDS2017](Project2_CICIDS2017.ipynb) | Binary intrusion detection and attack-category classification | [Tables](results/) · [Figures](figures/) · [HTML](Project2_CICIDS2017.html) |
-| [PhiUSIIL](Project2_PhiUSIIL.ipynb) | Phishing classification, feature selection and leakage checks | [Tables](phishing_results/) · [Figures](phishing_figures/) · [HTML](Project2_PhiUSIIL.html) |
+| [CIC-IDS2017](notebooks/Project2_CICIDS2017.ipynb) | Binary intrusion detection and attack-category classification | [Tables](results/) · [Figures](figures/) · [HTML](notebooks/Project2_CICIDS2017.html) |
+| [PhiUSIIL](notebooks/Project2_PhiUSIIL.ipynb) | Phishing classification, feature selection and leakage checks | [Tables](phishing_results/) · [Figures](phishing_figures/) · [HTML](notebooks/Project2_PhiUSIIL.html) |
 
 Each notebook includes SVM, Gaussian Naive Bayes, logistic regression, decision tree, random forest, a dense neural network, a residual neural network and a 1D CNN, plus PCA and K-Means. Predictive models use three-fold cross-validation and hyperparameter tuning.
 
@@ -26,8 +26,8 @@ python -m notebook
 Open either notebook and run its cells from top to bottom. Saved outputs are already included. For command-line execution in the activated environment:
 
 ```text
-python run_notebook.py Project2_CICIDS2017.ipynb
-python run_notebook.py Project2_PhiUSIIL.ipynb
+python run_notebook.py notebooks/Project2_CICIDS2017.ipynb
+python run_notebook.py notebooks/Project2_PhiUSIIL.ipynb
 ```
 
 The Windows `.cmd` launchers use Anaconda at `%USERPROFILE%\anaconda3`; use the activated-environment commands above if your installation differs.
@@ -52,6 +52,10 @@ Random Forest was selected by CV F1 for both datasets. Recorded test F1 is appro
 3. Avoid editing the same notebook simultaneously. Coordinate notebook ownership or work on separate deliverables.
 4. Commit your own changes, push your branch, and open a pull request for your partner to review.
 5. Keep datasets, credentials, installers and Jupyter runtime files out of commits.
+
+## Repository requirements
+
+See [the repository audit](REPOSITORY_REQUIREMENTS.md) for the handout requirements and current status. This is a working repository; final submission deliverables are still pending.
 
 ## Remaining work
 

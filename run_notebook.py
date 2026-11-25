@@ -11,7 +11,9 @@ os.environ['MPLBACKEND']='module://matplotlib_inline.backend_inline'
 import nbformat
 from nbclient import NotebookClient
 from nbconvert import HTMLExporter
-path=root/(sys.argv[1] if len(sys.argv)>1 else 'Project2_CICIDS2017.ipynb')
+path=root/(sys.argv[1] if len(sys.argv)>1 else 'notebooks/Project2_CICIDS2017.ipynb')
+if not path.exists() and path.parent == root:
+    path = root / 'notebooks' / path.name
 nb=nbformat.read(path,as_version=4)
 client=NotebookClient(nb,timeout=7200,kernel_name='python3',resources={'metadata':{'path':str(root)}})
 try:
