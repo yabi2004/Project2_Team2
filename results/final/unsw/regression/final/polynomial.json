@@ -1,0 +1,14 @@
+{
+  "model": "polynomial",
+  "mode": "final",
+  "normal_training_rows": 56000,
+  "folds": 3,
+  "best_parameters": {
+    "model__alpha": 1.0
+  },
+  "cv_log_mae": 0.317370132361717,
+  "cv_log_mae_std": 0.0024214980026445276,
+  "search_and_refit_seconds": 1.6771731000044383,
+  "byte_cap": 4498984.0,
+  "residual_threshold_99pct_train": 1.7017030718130628
+}

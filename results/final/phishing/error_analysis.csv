@@ -1,0 +1,4 @@
+true_class,shared_exact_domain,rows,error_rate
+Legitimate,False,26970,0.0
+Phishing,False,17808,0.0002807726864330638
+Phishing,True,2135,0.0

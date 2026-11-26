@@ -17,6 +17,14 @@ path=root/(sys.argv[1] if len(sys.argv)>1 else 'notebooks/Project2_CICIDS2017.ip
 if not path.exists() and path.parent == root:
     path = root / 'notebooks' / path.name
 nb=nbformat.read(path,as_version=4)
+for cell in nb.cells:
+    if cell.cell_type=='code':
+        cell.outputs=[]
+        cell.execution_count=None
+        cell.metadata.pop('execution',None)
+if path.name=='Project2_Team2.ipynb':
+    (root/'results/final/completion.json').unlink(missing_ok=True)
+nbformat.write(nb,path)
 client=NotebookClient(nb,timeout=7200,kernel_name='python3',resources={'metadata':{'path':str(root)}})
 try:
     with client.setup_kernel():

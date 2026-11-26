@@ -195,10 +195,10 @@ def metric_values(y,pred,score):
                 attack_prevalence=float(np.mean(y)),tn=int(tn),fp=int(fp),fn=int(fn),tp=int(tp))
 
 
-def evaluate_frozen(model,meta,train,test,cic,root,variant):
+def evaluate_frozen(model,meta,train,test,cic,root,variant,output_base=None,figure_base=None):
     """No fit or threshold selection here; same model applied to both tests."""
-    root=Path(root); out=root/'results/cross_dataset'/variant
-    figs=root/'figures/cross_dataset'; figs.mkdir(parents=True,exist_ok=True)
+    root=Path(root); out=(Path(output_base) if output_base is not None else root/'results/cross_dataset')/variant
+    figs=Path(figure_base) if figure_base is not None else root/'figures/cross_dataset'; figs.mkdir(parents=True,exist_ok=True)
     source=common_features(train,'unsw')[meta['features']]
     source_hash=pd.util.hash_pandas_object(source,index=False).to_numpy()
     model_before=joblib.hash(model)

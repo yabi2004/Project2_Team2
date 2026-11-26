@@ -1,0 +1,15 @@
+{
+  "team": 2,
+  "members": [
+    "Yabiel J Vazquez",
+    "Erick Reyes"
+  ],
+  "elapsed_seconds": 2865.5574448000043,
+  "binary_models": 24,
+  "unsw_training_rows": 175341,
+  "unsw_test_rows": 82332,
+  "cic_test_rows": 100000,
+  "phishing_test_rows": 46913,
+  "transfer_rows": 100000,
+  "execution": "fresh searches and fits in this notebook run"
+}

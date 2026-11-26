@@ -4,6 +4,17 @@
 
 Network intrusion detection with UNSW-NB15 and CIC-IDS2017, cross-dataset transfer, and phishing detection with PhiUSIIL.
 
+## Final notebook and report
+
+- [Project2_Team2.ipynb](notebooks/Project2_Team2.ipynb): the complete nine-section notebook, with fresh model searches, saved outputs and separate model subsections.
+- [Browser-readable notebook](notebooks/Project2_Team2.html): the same executed results without starting a kernel.
+- [Written report](report/Project2_Team2_Report.pdf): nine pages in a two-column IEEE-style layout, with a 166-word abstract, model tables, discussion, research references and contributions.
+- [Final results](results/final/) and [verification record](docs/verification/final_delivery_checks.json).
+
+The full local Anaconda run completed in about 48 minutes. All 36 code cells, 453 delivery checks and 11 pipeline tests passed; the report was reviewed page by page. See [the delivery review](docs/FINAL_DELIVERY_REVIEW.md).
+
+The final notebook includes all three datasets and the frozen UNSW-to-CIC transfer experiment. The notebooks below retain the separate dataset analyses and the reviewed handoff.
+
 ## Notebooks
 
 | Notebook | Task | Results |
@@ -25,9 +36,10 @@ conda activate cybersecurity-project
 python -m notebook
 ```
 
-Open a notebook and run its cells from top to bottom. Saved outputs are included. The UNSW notebook defaults to displaying existing model results; its switches enable retraining from the supplied helper source. The transfer notebook performs fresh training. For command-line execution in the activated environment:
+Open `notebooks/Project2_Team2.ipynb` and run its cells from top to bottom. Saved outputs are included. The final notebook performs fresh searches and fits; allow substantial time for the full UNSW grids. Its results go to `results/final/`, preserving the earlier handoff. The separate UNSW notebook defaults to displaying existing results. For command-line execution in the activated environment:
 
 ```text
+python run_notebook.py notebooks/Project2_Team2.ipynb
 python run_notebook.py notebooks/Project2_CICIDS2017.ipynb
 python run_notebook.py notebooks/Project2_PhiUSIIL.ipynb
 python run_notebook.py notebooks/Project2_UNSWNB15.ipynb
@@ -48,7 +60,7 @@ Follow [data/README.md](data/README.md). Raw datasets are not committed.
 
 The CIC and phishing notebooks use 30,000 training examples per binary model. Within-CIC evaluation uses 100,000 held-out flows. Phishing uses an outer 80/20 split and evaluates the complete cleaned test partition (46,913 websites). Phishing is recoded as the positive class. UNSW preserves the official 175,341/82,332 train/test split; SVM/k-NN use a declared 10,000-row training cap.
 
-Random Forest was selected by CV F1 for both datasets. Recorded test F1 is approximately 0.9926 for intrusion and 0.9999 for phishing. Random within-dataset splits, rare attack categories, shared domains and highly predictive derived features limit generalization. These are offline experiments, not production security tools.
+Random Forest was selected by CV F1 for CIC and PhiUSIIL. Recorded test F1 is approximately 0.9926 for within-CIC intrusion detection and 0.9999 for phishing. Random within-dataset splits, rare attack categories, shared domains and highly predictive derived features limit generalization. These are offline experiments, not production security tools.
 
 The UNSW handoff passed an independent review of saved metrics, tests and fresh fits at selected settings. Original results and measured cross-environment differences are retained in [the review](docs/HANDOFF_REVIEW.md). Transfer performance must compare the same shared-feature UNSW-trained model on both test sets; it is separate from the earlier full-feature within-CIC benchmark.
 
@@ -64,11 +76,11 @@ The primary transfer model's F1 falls from **0.8343 on UNSW to 0.2494 on CIC**; 
 
 ## Repository requirements
 
-See [the repository audit](REPOSITORY_REQUIREMENTS.md) for the handout requirements and current status. This is a working repository; final submission deliverables are still pending.
+See [the repository audit](REPOSITORY_REQUIREMENTS.md) for the handout requirements and current status. The final notebook and report are included; slides, the demo and submission/access checks remain.
 
 ## Remaining work
 
-See [PROJECT_CHECKLIST.md](PROJECT_CHECKLIST.md). Report and presentation outputs will go in [report/](report/) and [slides/](slides/).
+See [PROJECT_CHECKLIST.md](PROJECT_CHECKLIST.md). The report is in [report/](report/); the presentation will go in [slides/](slides/). A clean Colab/Kaggle execution remains unverified; the completed execution used local Anaconda with the documented input files.
 
 ## Sources
 

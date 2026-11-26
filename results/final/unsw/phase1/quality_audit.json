@@ -1,0 +1,15 @@
+{
+  "training_duplicate_predictor_rows": 74301,
+  "testing_duplicate_predictor_rows": 28386,
+  "test_rows_with_predictors_seen_in_train": 8541,
+  "training_missing_cells": 0,
+  "testing_missing_cells": 0,
+  "training_infinite_cells": 0,
+  "testing_infinite_cells": 0,
+  "dropped_columns": [
+    "id",
+    "label",
+    "attack_cat"
+  ],
+  "policy": "Keep official partitions intact; group identical predictors within training CV; disclose train/test overlap, never delete official test rows."
+}

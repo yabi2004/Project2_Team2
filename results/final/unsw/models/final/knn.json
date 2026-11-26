@@ -1,0 +1,14 @@
+{
+  "model": "knn",
+  "mode": "final",
+  "training_rows": 10000,
+  "cv_folds": 5,
+  "best_hyperparameters": {
+    "model__n_neighbors": 15,
+    "model__weights": "distance"
+  },
+  "cv_f1_mean": 0.9493921621136566,
+  "cv_f1_std": 0.004685197862077759,
+  "search_seconds": 2.5268536000003223,
+  "training_seconds": 0.057872000004863366
+}

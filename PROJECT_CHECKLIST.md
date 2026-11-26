@@ -16,16 +16,17 @@ Team: Yabiel J Vazquez and Erick Reyes. Team number: 2.
 ## Remaining deliverables
 
 - [x] Add team number: 2, confirmed in the handoff.
-- [ ] Confirm the final submission model scope with the instructor.
+- [x] Implement the agreed photo-based model scope; retain the additional completed UNSW models.
 - [ ] Rename the repository to `Project2_Team2` before submission.
 - [ ] Invite Erick; both members contribute through their own accounts.
-- [ ] Assemble the required single final notebook and submission filename.
-- [ ] Add a short results abstract and 1–2-sentence EDA interpretations required by the handout.
-- [ ] Write the 8–12-page IEEE-format report with at least four research references.
-- [ ] Answer the discussion questions: difficult attacks, alert budget, cross-network transfer and evasion/robustness.
-- [ ] Add an accurate contribution statement based on work actually completed by each member.
+- [x] Assemble `notebooks/Project2_Team2.ipynb` with all nine sections and fresh execution outputs.
+- [x] Add a short results summary and 1–2-sentence EDA interpretations required by the handout.
+- [x] Write the nine-page IEEE-style report with a 166-word abstract and at least four research references.
+- [x] Answer the discussion questions: difficult attacks, alert budget, cross-network transfer and evasion/robustness.
+- [x] Add the contribution statement at the end of the report.
+- [ ] Verify execution in a clean Colab/Kaggle environment; local Anaconda execution is complete.
 - [ ] Prepare 10–12 presentation slides, exported as PDF.
 - [ ] Prepare a live or recorded prediction demo and rehearse the presentation.
 - [ ] Share repository access with the instructor and check the final submission.
 
-The agreed photo-based model list is implemented in the CIC and phishing notebooks. Erick's UNSW work also includes k-NN, gradient boosting and the regression exercise; retain these completed analyses. Confirm the final model scope and three deep-learning-architecture requirement with the instructor.
+The final notebook includes the five photo-required classifiers and three distinct deep architectures on CIC and phishing. Erick's UNSW work additionally supplies k-NN, gradient boosting, an MLP and the four regression models. The final report and notebook use fresh outputs under `results/final/`; the original handoff results remain available separately.
