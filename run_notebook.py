@@ -2,6 +2,8 @@
 import os
 import sys
 from pathlib import Path
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 root=Path(__file__).parent.resolve()
 (root/'.jupyter'/'ipython').mkdir(parents=True,exist_ok=True)
 (root/'.jupyter'/'runtime').mkdir(parents=True,exist_ok=True)

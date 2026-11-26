@@ -1,0 +1,50 @@
+[
+  {
+    "role": "training",
+    "file": "UNSW_NB15_training-set.csv",
+    "bytes": 32293018,
+    "rows": 175341,
+    "columns": 45,
+    "sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+    "label_counts": {
+      "1": 119341,
+      "0": 56000
+    },
+    "attack_counts": {
+      "Normal": 56000,
+      "Generic": 40000,
+      "Exploits": 33393,
+      "Fuzzers": 18184,
+      "DoS": 12264,
+      "Reconnaissance": 10491,
+      "Analysis": 2000,
+      "Backdoor": 1746,
+      "Shellcode": 1133,
+      "Worms": 130
+    }
+  },
+  {
+    "role": "testing",
+    "file": "UNSW_NB15_testing-set.csv",
+    "bytes": 15380800,
+    "rows": 82332,
+    "columns": 45,
+    "sha256": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+    "label_counts": {
+      "1": 45332,
+      "0": 37000
+    },
+    "attack_counts": {
+      "Normal": 37000,
+      "Generic": 18871,
+      "Exploits": 11132,
+      "Fuzzers": 6062,
+      "DoS": 4089,
+      "Reconnaissance": 3496,
+      "Analysis": 677,
+      "Backdoor": 583,
+      "Shellcode": 378,
+      "Worms": 44
+    }
+  }
+]

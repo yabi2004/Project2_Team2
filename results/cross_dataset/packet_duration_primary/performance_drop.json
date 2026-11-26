@@ -1,0 +1,9 @@
+{
+  "precision": 0.5867147282456636,
+  "recall": 0.3477254845076795,
+  "f1": 0.5848950936564976,
+  "roc_auc": 0.4256476686782225,
+  "balanced_accuracy": 0.30077791144665705,
+  "false_positive_rate_increase": 0.2538303383856346,
+  "direction": "positive drop means UNSW metric exceeds CIC metric; FPR increase uses CIC minus UNSW"
+}

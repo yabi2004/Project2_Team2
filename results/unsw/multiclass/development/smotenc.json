@@ -1,0 +1,12 @@
+{
+  "strategy": "smotenc",
+  "mode": "development",
+  "training_rows": 15000,
+  "folds": 3,
+  "best_parameters": {
+    "model__min_samples_leaf": 5
+  },
+  "cv_macro_f1_mean": 0.5329908855477251,
+  "cv_macro_f1_std": 0.016126061226882673,
+  "search_and_refit_seconds": 11.76962104102131
+}

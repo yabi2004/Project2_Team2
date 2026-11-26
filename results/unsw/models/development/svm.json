@@ -1,0 +1,14 @@
+{
+  "model": "svm",
+  "mode": "development",
+  "training_rows": 5000,
+  "cv_folds": 5,
+  "best_hyperparameters": {
+    "model__C": 10,
+    "model__gamma": 0.01
+  },
+  "cv_f1_mean": 0.9552439179182697,
+  "cv_f1_std": 0.003959673424465783,
+  "search_seconds": 7.595424124971032,
+  "training_seconds": 0.23198050004430115
+}

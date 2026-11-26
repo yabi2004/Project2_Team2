@@ -1,0 +1,14 @@
+{
+  "model": "ridge",
+  "mode": "final",
+  "normal_training_rows": 56000,
+  "folds": 3,
+  "best_parameters": {
+    "model__alpha": 1.0
+  },
+  "cv_log_mae": 0.5680306280086201,
+  "cv_log_mae_std": 0.0016774121731936487,
+  "search_and_refit_seconds": 0.6228392500197515,
+  "byte_cap": 4498984.0,
+  "residual_threshold_99pct_train": 1.820063652571279
+}

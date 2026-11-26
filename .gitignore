@@ -12,6 +12,7 @@ __pycache__/
 !.env.example
 *.pem
 *.key
+*.joblib
 .conda/
 .venv/
 venv/

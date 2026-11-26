@@ -1,0 +1,12 @@
+{
+  "strategy": "undersampling",
+  "mode": "development",
+  "training_rows": 15000,
+  "folds": 3,
+  "best_parameters": {
+    "model__min_samples_leaf": 1
+  },
+  "cv_macro_f1_mean": 0.5182972587967215,
+  "cv_macro_f1_std": 0.006693348940371686,
+  "search_and_refit_seconds": 3.3611284169601277
+}

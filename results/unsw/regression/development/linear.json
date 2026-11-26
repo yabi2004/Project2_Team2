@@ -1,0 +1,12 @@
+{
+  "model": "linear",
+  "mode": "development",
+  "normal_training_rows": 5000,
+  "folds": 3,
+  "best_parameters": {},
+  "cv_log_mae": 0.5645742499760785,
+  "cv_log_mae_std": 0.0037663432174601607,
+  "search_and_refit_seconds": 0.058215999975800514,
+  "byte_cap": 4498984.0,
+  "residual_threshold_99pct_train": 1.824048297410851
+}

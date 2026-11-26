@@ -1,0 +1,21 @@
+{
+  "model": "Random Forest",
+  "training_rows": 175341,
+  "cv_folds": 3,
+  "features": [
+    "duration_s",
+    "total_packets",
+    "packets_per_s"
+  ],
+  "best_parameters": {
+    "model__max_depth": 12,
+    "model__min_samples_leaf": 5
+  },
+  "cv_f1_mean": 0.9236512672064663,
+  "cv_f1_std": 0.011171733214748186,
+  "search_seconds": 46.32847249999759,
+  "training_seconds": 4.599369800002023,
+  "threshold": 0.5,
+  "selection": "UNSW training grouped-CV F1 only",
+  "duplicate_predictor_rows": 98174
+}

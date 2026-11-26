@@ -1,0 +1,14 @@
+{
+  "model": "gradient_boosting",
+  "mode": "final",
+  "training_rows": 175341,
+  "cv_folds": 5,
+  "best_hyperparameters": {
+    "model__learning_rate": 0.1,
+    "model__max_leaf_nodes": 31
+  },
+  "cv_f1_mean": 0.9676028037014553,
+  "cv_f1_std": 0.0005627987002159836,
+  "search_seconds": 294.0559295830317,
+  "training_seconds": 17.45968220802024
+}

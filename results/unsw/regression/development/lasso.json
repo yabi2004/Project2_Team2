@@ -1,0 +1,14 @@
+{
+  "model": "lasso",
+  "mode": "development",
+  "normal_training_rows": 5000,
+  "folds": 3,
+  "best_parameters": {
+    "model__alpha": 0.01
+  },
+  "cv_log_mae": 0.6094405597575476,
+  "cv_log_mae_std": 0.0038787672069353733,
+  "search_and_refit_seconds": 0.10152720904443413,
+  "byte_cap": 4498984.0,
+  "residual_threshold_99pct_train": 1.8225452647277829
+}

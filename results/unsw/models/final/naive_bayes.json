@@ -1,0 +1,13 @@
+{
+  "model": "naive_bayes",
+  "mode": "final",
+  "training_rows": 175341,
+  "cv_folds": 5,
+  "best_hyperparameters": {
+    "model__var_smoothing": 1e-05
+  },
+  "cv_f1_mean": 0.4225718347459194,
+  "cv_f1_std": 0.025370353551319905,
+  "search_seconds": 9.059572333935648,
+  "training_seconds": 0.7001302499556914
+}

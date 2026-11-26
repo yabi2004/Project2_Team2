@@ -1,0 +1,12 @@
+{
+  "strategy": "class_weight",
+  "mode": "development",
+  "training_rows": 15000,
+  "folds": 3,
+  "best_parameters": {
+    "model__min_samples_leaf": 5
+  },
+  "cv_macro_f1_mean": 0.5163267298356177,
+  "cv_macro_f1_std": 0.019187694272557718,
+  "search_and_refit_seconds": 3.627589665935375
+}

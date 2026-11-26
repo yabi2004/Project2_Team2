@@ -1,0 +1,7 @@
+figure,interpretation
+01_attack_categories,"Normal has the most rows (44,909); Worms has the fewest (101). Rare categories need per-class recall rather than accuracy alone."
+02_binary_balance,Attack prevalence is 68.1% in these development rows. This prevalence is dataset-specific and should not be treated as a deployment base rate.
+03_dur,"Median dur: normal=0.0378, attack=9e-06. The log view makes long tails visible; overlap means this feature alone may not separate the classes."
+04_sbytes,"Median sbytes: normal=1.47e+03, attack=200. The log view makes long tails visible; overlap means this feature alone may not separate the classes."
+05_spkts,"Median spkts: normal=12, attack=2. The log view makes long tails visible; overlap means this feature alone may not separate the classes."
+06_correlations,The strongest absolute pairwise correlation is is_ftp_login / ct_ftp_cmd (r=1.000). Correlation can reveal redundant measurements but does not prove causation or leakage.

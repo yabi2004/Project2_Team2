@@ -1,0 +1,13 @@
+{
+  "model": "logistic_regression",
+  "mode": "final",
+  "training_rows": 175341,
+  "cv_folds": 5,
+  "best_hyperparameters": {
+    "model__C": 10
+  },
+  "cv_f1_mean": 0.9545726244991922,
+  "cv_f1_std": 0.0009298448348673417,
+  "search_seconds": 56.41084633395076,
+  "training_seconds": 7.25911633297801
+}

@@ -1,0 +1,8 @@
+{
+  "metric_checks": 62,
+  "test_predictions_verified": 364664,
+  "cic_unique_rows": 100000,
+  "row_labels_positions_hashes_cv_and_deltas": "passed",
+  "pipeline_tests": 11,
+  "notebook_execution": "Cross-dataset and integrated UNSW notebooks completed without cell errors"
+}

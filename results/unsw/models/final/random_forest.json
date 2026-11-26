@@ -1,0 +1,14 @@
+{
+  "model": "random_forest",
+  "mode": "final",
+  "training_rows": 175341,
+  "cv_folds": 5,
+  "best_hyperparameters": {
+    "model__max_depth": null,
+    "model__min_samples_leaf": 1
+  },
+  "cv_f1_mean": 0.9668246155181789,
+  "cv_f1_std": 0.0008154880134456477,
+  "search_seconds": 301.66071091697086,
+  "training_seconds": 21.514474499970675
+}
