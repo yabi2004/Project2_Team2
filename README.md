@@ -1,4 +1,4 @@
-# Machine Learning in Cybersecurity
+# Project2_Team2 — Machine Learning in Cybersecurity
 
 **Team 2 — Yabiel J Vazquez and Erick Reyes**
 
@@ -8,10 +8,10 @@ Network intrusion detection with UNSW-NB15 and CIC-IDS2017, cross-dataset transf
 
 - [Project2_Team2.ipynb](notebooks/Project2_Team2.ipynb): the complete nine-section notebook, with fresh model searches, saved outputs and separate model subsections.
 - [Browser-readable notebook](notebooks/Project2_Team2.html): the same executed results without starting a kernel.
-- [Written report](report/Project2_Team2_Report.pdf): nine pages in a two-column IEEE-style layout, with a 166-word abstract, model tables, discussion, research references and contributions.
+- [Written report](report/Project2_Team2_Report.pdf): 11 pages in a two-column IEEE-style layout, with a 166-word abstract, five figures, ten tables, fourteen references and a final contribution table.
 - [Final results](results/final/) and [verification record](docs/verification/final_delivery_checks.json).
 
-The full local Anaconda run completed in about 48 minutes. All 36 code cells, 453 delivery checks and 11 pipeline tests passed; the report was reviewed page by page. See [the delivery review](docs/FINAL_DELIVERY_REVIEW.md).
+The full local Anaconda run completed in about 48 minutes. All 36 code cells, 453 delivery checks, 38 research-report checks and 11 pipeline tests passed; the report was reviewed page by page. See [the delivery review](docs/FINAL_DELIVERY_REVIEW.md).
 
 The final notebook includes all three datasets and the frozen UNSW-to-CIC transfer experiment. The notebooks below retain the separate dataset analyses and the reviewed handoff.
 

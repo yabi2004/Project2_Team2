@@ -28,3 +28,12 @@ organize_model_cells.py
 polish_plot.py
 inspect_dataset.py
 data_audit.json
+
+# Local render previews, chart scratch files, and editor caches.
+/tmp/
+/.chart-data-*/
+/.pytest_cache/
+/.ruff_cache/
+*.pyc
+Thumbs.db
+.DS_Store

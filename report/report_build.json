@@ -1,8 +1,11 @@
 {
-  "pages": 9,
+  "pages": 11,
   "abstract_words": 166,
-  "body_words": 4231,
+  "body_words": 5389,
   "metrics": {
+    "STANDARDIZED_F1": "0.4841",
+    "PREVALENCE_PP": "35.02",
+    "REMAINING_PP": "23.47",
     "UNSW_PCA": "35.7/78.6/94.2%",
     "CIC_PCA": "58.6/87.2/97.5%",
     "PHISH_PCA": "37.6/67.2/83.4%",
@@ -45,5 +48,5 @@
     "ABLATION_F1": "0.9996"
   },
   "preview": false,
-  "pdf_sha256": "b8d4e9ec50b2ac0df08b54023363f964a0924c50a67cae5a8e0fd10bc0cde538"
+  "pdf_sha256": "c7c103eede06e47f3768628fbb144a6fd8370273d150143697d45a90820e9733"
 }

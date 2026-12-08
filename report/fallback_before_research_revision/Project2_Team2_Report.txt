@@ -1,0 +1,331 @@
+Machine Learning for Intrusion and Phishing Detection with Cross Dataset Evaluation
+
+Yabiel J Vazquez and Erick Reyes
+
+Team 2 | Introduction to Machine Learning with Python
+
+Abstract - Network and phishing detectors must identify malicious activity without overwhelming analysts with false alerts. This study compares classical classifiers, three neural architectures, and normal-only anomaly detectors using UNSW-NB15, CIC-IDS2017, and PhiUSIIL. Preprocessing is fitted inside training folds, model settings are selected by cross-validation, and results are measured on separate test partitions. The official UNSW split is preserved; CIC and phishing use documented stratified samples. The selected full-feature models achieve test F1 scores of 0.8959, 0.9926, and 0.9999, respectively. However, the primary UNSW-trained shared-feature Random Forest falls from 0.8343 F1 on UNSW to 0.2494 on 100,000 CIC flows. Minority attack recognition remains uneven, and near-perfect phishing results require caution because derived similarity features and shared domains can simplify the benchmark. A normal-only clustering detector also misses many network attacks. We analyze feature importance, rebalancing, operational false-alert budgets, and measurement differences between flow extractors. The results support careful benchmark comparison but do not establish deployment readiness. Cross-network validation and explicit limits are essential complements to high within-dataset scores.
+
+Index Terms - intrusion detection, phishing, class imbalance, cross-dataset evaluation, reproducibility.
+
+I. Introduction
+
+A useful cybersecurity detector must do more than classify a held-out spreadsheet accurately. It must identify attacks in a changing environment, provide signals that analysts can investigate, and keep false alarms within an operational budget. These requirements are especially important when normal traffic greatly outnumbers malicious traffic. A small false-positive percentage can still generate thousands of alerts per day. Conversely, a classifier can report high overall accuracy while missing an entire rare attack category.
+
+This project studies two complementary tasks: classifying network flows as normal or malicious, and classifying websites as legitimate or phishing. Network experiments use UNSW-NB15 and CIC-IDS2017. The phishing experiment uses PhiUSIIL. We compare model families under fixed dataset-specific splits, investigate multiclass imbalance, and construct normal-only anomaly detectors. We then ask whether a model trained on one network dataset still works on another after a restricted feature mapping.
+
+Four research questions organize the study. First, which model detects attacks while limiting false positives? Second, which attack categories are difficult and does training-time rebalancing help? Third, what happens when a frozen UNSW-trained model is applied to CIC flows? Fourth, which URL and webpage features are predictive of phishing, and how trustworthy are unusually strong benchmark results? The report answers these questions with measured outputs, rather than treating the highest observed test score as the sole conclusion.
+
+The main finding is that within-dataset performance and transfer reliability are very different properties. CIC and phishing models achieve strong scores under their random holdouts, while the cross-dataset models perform poorly. This is a meaningful negative experimental result. The study also shows that overall metrics conceal difficult minority classes and that a near-perfect derived phishing feature deserves investigation. The final notebook presents the complete workflow in nine sections; this report explains its methods, evidence, and practical limits.
+
+II. Related Work
+
+Ring et al. [1] organize network intrusion datasets by properties including recording environment and data representation. Their survey emphasizes matching a dataset to the evaluation scenario and recommends using multiple datasets to reduce dependence on particular artifacts. This motivates our separate treatment of official UNSW testing, random within-CIC evaluation, and cross-dataset transfer. Those experiments answer different questions and cannot be summarized as interchangeable measures of generalization.
+
+Arp et al. [2] examine recurring design and evaluation pitfalls in security machine learning. Their analysis connects unrealistic results to choices throughout the experimental process, rather than only to the learning algorithm. Our response is to place learned preprocessing inside training folds, exclude direct identifiers and targets, preserve explicit selection rules, and report limitations alongside strong scores. These controls reduce specific risks; they do not prove that all dataset artifacts or indirect leakage have been eliminated.
+
+Pendlebury et al. [3] study spatial and temporal bias in malware classification. Their application differs from network-flow and phishing classification, so its numerical findings are not transferred here. The relevant methodological lesson is that a randomly mixed test set can be easier than deployment data collected later or from a different population. Our random CIC and phishing partitions therefore support within-dataset comparisons, while chronological and domain-grouped validation remain necessary future experiments.
+
+Prasad and Chandra [4] introduce PhiUSIIL as a framework combining URL similarity and incremental learning. The released data provide engineered URL and webpage features for phishing research. Our work evaluates static classifiers on those supplied features; it does not reproduce the complete incremental framework. The strong performance of URLSimilarityIndex in our feature screen is considered in the context of this design, but it is not automatically labeled leakage. Its construction, available reference information, and stability across future sites require separate evaluation.
+
+UNSW-NB15 and CIC-IDS2017 provide the network benchmarks [5]-[7]. Their publisher descriptions identify different collection environments and feature-extraction processes. We use their documented partitions and sources, while checking the actual delivered files. For transfer, matching a column's apparent purpose is insufficient: durations need unit conversion, flow orientation must be considered, and byte-count definitions may differ. The CICFlowMeter implementation provides direct evidence for its timestamp and payload-length calculations [8].
+
+III. Data and Exploratory Analysis
+
+A. Sources and targets
+
+UNSW-NB15 uses the prepared official partition of 175,341 training and 82,332 testing records. Each supplied CSV has 45 columns: 42 allowed predictors, an identifier, a binary label, and an attack category. Binary attack is positive class 1. The multiclass target includes Normal and nine attack types. The training set contains 56,000 normal flows and 119,341 attacks, whereas the official test contains 37,000 normal flows and 45,332 attacks. The official files are never merged and randomly resplit.
+
+The supplied CIC MachineLearningCSV archive contains eight files and 2,830,743 rows. Cleaning removes 2,867 rows with nonfinite numeric values, 307,078 repeated feature-label rows, and 1,394 rows with conflicting labels for the same predictor representation. The resulting population contains 2,519,404 flows. A redundant forward-header-length column is checked for equality and removed. Attack-category text is normalized consistently. The binary target is 1 for any label other than BENIGN.
+
+PhiUSIIL [9] contains 235,795 URLs, including 134,850 legitimate and 100,945 phishing examples. The delivered CSV has 56 columns, including labels and text identifiers; this differs from summaries describing 54 dataset features. We remove FILENAME, URL, Domain and Title from predictors and retain 51 model inputs, including TLD. Removing 425 duplicate URLs and 808 repeated predictor-label rows leaves 234,562 examples. No conflicting-label URL or predictor rows remain after the stated checks. Original legitimate=1 labels are reversed so phishing is positive class 1.
+
+TABLE I. DATA AND MODEL-TRAINING SCOPE
+
+Dataset | Input / cleaned | Model training | Test
+
+UNSW | 175,341 + 82,332 | 175,341; SVM/k-NN 10,000 | 82,332
+
+CIC | 2,830,743 / 2,519,404 | 30,000 binary | 100,000
+
+PhiUSIIL | 235,795 / 234,562 | 30,000 | 46,913
+
+B. Splits and exploratory evidence
+
+CIC is divided into category-stratified 70/15/15 training, validation, and test pools using seed 42. Binary training is capped at 30,000 examples, validation at 30,000, and testing at 100,000. The cap preserves rare categories with a minimum allocation and uses a seeded remainder sample. The transfer experiment reconstructs the same held-out CIC rows; they do not overlap the within-CIC training or validation partition. Sampling reduces computational cost while making the scope of each result explicit.
+
+PhiUSIIL uses an outer stratified 80/20 split. All 46,913 cleaned test examples are evaluated, while 30,000 examples are sampled from the training pool for model fitting. Another 30,000 unused training-pool examples support feature diagnostics. Thus, an 80/20 outer split does not mean that every row in the 80% pool trains each model. Exact domain overlap is audited after the split: approximately 4.55% of test rows share a domain with the model-training sample. Raw domain text is excluded, but related pages can still share characteristics.
+
+The notebook includes six interpreted exploratory plots for each dataset. Network category plots expose large differences in support. Duration, byte and packet distributions use logarithmic displays because extreme values would otherwise compress most observations. Correlation plots reveal redundant measurements, while phishing plots describe URL length, domain length, webpage size, HTTPS use and selected feature correlations. These displays use training examples for feature distributions. Full-input class counts are descriptive inventory, not model-selection evidence.
+
+The EDA cautions against simple universal rules. A long flow is not necessarily malicious, HTTPS is not proof of legitimacy, and a correlated feature is not necessarily a cause of an attack. We use these observations to explain model behavior and potential redundancy, without manually constructing a rule from test outcomes. Figure 1 compares the attack prevalence of the evaluated partitions; differences in prevalence matter when interpreting precision and F1.
+
+Fig. 1. Positive-class prevalence in the evaluated test partitions. The positive class is attack or phishing; the different base rates affect precision and F1.
+
+IV. Methods and Validation
+
+A. Preprocessing boundaries
+
+UNSW preprocessing uses median imputation and standardization for numeric fields, plus most-frequent imputation and one-hot encoding for proto, service and state. Unseen categories are handled without fitting an encoder on test data. An explicit allowlist prevents id, label and attack_cat from entering a classifier. The binary target would be directly revealed by attack_cat, so this exclusion is essential. Missing or infinite inputs are handled before model fitting rather than allowed to change test-time preprocessing statistics.
+
+CIC pipelines apply median imputation, signed logarithmic compression, constant-feature removal and standardization. The signed transform preserves the sign of anomalous negative values while compressing magnitude; it is not a claim that negative measurements are physically meaningful. Phishing pipelines apply signed-log numeric scaling and a fold-local TLD encoder that groups infrequent categories. All learned transforms and classifiers are combined in scikit-learn pipelines. Sampling methods for imbalance are inside imbalanced-learn training pipelines, so validation rows are never resampled.
+
+The UNSW audit finds 74,301 repeated predictor rows in training, 28,386 in testing, and 8,541 test rows whose complete predictor vector occurs in training. Five-fold StratifiedGroupKFold keeps equal training vectors together. The mandatory official test remains intact, and supplementary overlap-free scores disclose the limitation. CIC and phishing remove identical or conflicting representations before their random splits; this prevents those exact representations from crossing partitions, but does not eliminate similarities between related sessions, sites or campaigns.
+
+B. Supervised search spaces
+
+UNSW evaluates eight binary model families with five grouped folds and F1 as the selection metric. Logistic regression searches C in {0.1, 1, 10}. Gaussian Naive Bayes searches variance smoothing in {1e-9, 1e-7, 1e-5}. RBF SVM searches the same three C values and gamma in {scale, 0.01}. k-NN searches 5 or 15 neighbors and uniform or distance weighting. SVM and k-NN use the same documented 10,000-row stratified training cap, below the assignment maximum of 50,000; their results should not be described as full-training-size fits.
+
+The UNSW decision tree searches depth 10, 20 or unlimited and minimum leaf size 1 or 5. Its Random Forest has 150 trees and searches depth 20/unlimited and leaf size 1/3. Histogram gradient boosting uses 150 iterations, learning rate 0.05/0.1 and maximum leaves 15/31. The MLP searches hidden layouts (64) and (64,32) and alpha 0.0001/0.01, with a maximum of 500 iterations. Internal early stopping is disabled for the UNSW boosting and MLP models, preserving the explicit grouped-CV validation boundary.
+
+CIC and phishing each compare SVM, Naive Bayes, logistic regression, decision tree and Random Forest on the same 30,000 training examples with three stratified folds. Their smaller grids are C={1,10} for SVM, smoothing={1e-9,1e-5} for Naive Bayes, C={0.1,1} for logistic regression, and depth={10,20} for a tree with minimum leaf size 3. The 150-tree forest searches leaf size 1 or 3. Balanced class weights are used where specified. These compact grids are reproducible comparisons, not exhaustive optimization.
+
+Three distinct PyTorch architectures are added to both CIC and phishing. The deep MLP has hidden widths 128, 64 and 32; the residual network uses a 64-unit representation and two residual blocks; the 1D CNN uses two convolutions across feature columns. Each trains for 12 epochs in batches of 512 using Adam and class-weighted binary cross-entropy. CV selects learning rate 0.001 or 0.0003. Column order gives the CNN an artificial neighborhood structure; this is a limitation on tabular data, not evidence of an underlying temporal sequence. Training loss curves are shown, but a lower training loss is not a substitute for held-out evaluation.
+
+C. Imbalance, anomaly detection and regression
+
+UNSW multiclass experiments compare balanced class weights, random undersampling and SMOTENC using the same 60-tree Random Forest family. Undersampling caps each large class at 2,000 examples inside a fold. SMOTENC grows rare classes toward 2,000, uses one neighbor and treats categorical fields before final one-hot encoding. Leaf size 1 or 5 is selected by five-fold grouped macro F1. The numeric distance inputs are not standardized in this SMOTENC pipeline, so large-scale fields may dominate neighbor selection. This methodological limitation is retained rather than hidden.
+
+CIC uses a 100-tree multiclass forest and compares class weights, random undersampling and SMOTE, tuning depth 15 or unlimited. Rare categories are supplemented from the original training pool when possible, and categories need enough examples for the three folds. Resampling occurs after fold-local preprocessing. Macro F1 gives each category equal weight, while per-class precision, recall and F1 expose failures that weighted averages can obscure. The selected strategy is determined by training CV, even if another strategy has a marginally better test score.
+
+PCA is fitted after training-only preprocessing and reports cumulative variance for 2, 10 and 20 components. It is a descriptive projection, not a classifier. K-Means fits eight clusters to normal training examples only. Test observations are flagged when their nearest-centroid distance exceeds the 99th percentile of normal-training distances. The cluster count and percentile are fixed, rather than chosen to improve test recall. This detector offers a different false-alarm/coverage trade-off from supervised classifiers.
+
+The regression exercise fits linear, Ridge, Lasso and restricted degree-2 polynomial models to normal UNSW flows. The target is log(1 + destination bytes). Destination-derived fields are excluded; polynomial expansion is restricted to ten source numeric features. Three grouped folds minimize log-scale MAE. Ridge and polynomial Ridge search alpha 1/10; Lasso searches 0.01/0.1. The linear fit has no regularization parameter to tune. Predictions are also converted back to byte scale using a training-derived cap. Residual anomaly thresholds use fitted training residuals, so their calibration may be optimistic and requires held-out normal calibration before operational use.
+
+D. Frozen cross-dataset experiment
+
+A separate Random Forest is trained on all official UNSW training rows using only a common representation. The primary feature set contains duration in seconds, bidirectional total packets and packet rate. CIC duration is converted from microseconds. Rates are recomputed consistently rather than equating differently defined existing columns. For zero-duration flows, undefined rates become missing and are imputed from source training. Bidirectional totals avoid assuming that source and forward orientation are identical across extractors.
+
+A predefined sensitivity adds total-byte and byte-rate proxies. CICFlowMeter uses payload lengths for the relevant packet-size totals [8]; equivalence with UNSW byte fields is not established. The sensitivity is therefore explicitly approximate. Both variants search depth 12/unlimited and leaf size 1/5 for 100 balanced trees using three source-only grouped folds. Both searches finish before target evaluation. The same fitted pipeline in each variant is evaluated unchanged on UNSW and 100,000 CIC holdout flows, using the default classifier decision rule.
+
+This comparison measures benchmark transfer under a restricted mapping, not network shift in isolation. It combines differences in traffic, attacks, prevalence, flow segmentation and feature definitions. The CIC sample was evaluated in earlier within-CIC work and is not newly blinded. Nevertheless, no CIC score chooses the transfer settings or threshold. A source-majority baseline predicts the majority UNSW training class, attack, for every record. It gives a useful reference for interpreting a weak transfer model without fitting a target classifier.
+
+V. Evaluation Protocol
+
+For binary tasks, the report records precision, recall, F1, false-positive rate, ROC-AUC and accuracy. Attack or phishing is always the positive class. FPR is FP/(FP+TN), while precision is TP/(TP+FP). ROC-AUC uses probabilities or decision scores rather than hard predictions. Multiclass evaluation includes per-class metrics, macro averages and normalized confusion matrices. Regression reports normal-test log and byte errors, together with the separate residual anomaly signal.
+
+Model selection uses the mean training-CV score and records its standard deviation and winning parameters. The CV standard deviation describes variation across the selected folds; it is not a confidence interval for future deployment performance. All test metrics are calculated on held-out partitions. Multiple model families are reported transparently, and a test winner does not retroactively replace the CV-selected model.
+
+Training and prediction cost are measured separately. UNSW reports a final fit time after the search and the median of three warmed prediction batches normalized to 10,000 records. CIC and phishing report GridSearchCV refit time and one complete-test prediction pass normalized to the same count. Search time is retained in the notebook tables. Loading, HTML rendering and figure generation are excluded from prediction timing. Because model sample sizes, warm-up procedures and workloads differ, timing is useful for describing these runs but is not a controlled cross-platform performance ranking.
+
+TABLE II. FULL BINARY MODEL COMPARISON
+
+UNSW-NB15
+
+Model | Best setting | CV F1 mean / SD | Prec. | Recall | F1 | FPR | AUC | Acc. | Fit s | Pred. ms
+
+Logistic regression | C=10 | 0.9546 / 0.0010 | 0.7547 | 0.9721 | 0.8497 | 0.3872 | 0.9562 | 0.8107 | 36.11 | 19.37
+
+k-NN | k=15, weights=distance | 0.9494 / 0.0047 | 0.7669 | 0.9814 | 0.8610 | 0.3655 | 0.9580 | 0.8255 | 0.06 | 504.86
+
+Naive Bayes | smooth=1e-05 | 0.4226 / 0.0254 | 0.9919 | 0.2446 | 0.3924 | 0.0024 | 0.8770 | 0.5830 | 2.34 | 35.32
+
+SVM | C=10, gamma=scale | 0.9546 / 0.0045 | 0.7537 | 0.9920 | 0.8566 | 0.3971 | 0.9562 | 0.8171 | 2.97 | 1288.31
+
+Decision tree | depth=20, leaf=5 | 0.9600 / 0.0003 | 0.8299 | 0.9622 | 0.8911 | 0.2417 | 0.9164 | 0.8706 | 3.65 | 17.09
+
+Random Forest | depth=None, leaf=1 | 0.9668 / 0.0008 | 0.8174 | 0.9856 | 0.8936 | 0.2697 | 0.9787 | 0.8708 | 30.28 | 125.36
+
+Histogram boosting | rate=0.1, leaves=31 | 0.9676 / 0.0006 | 0.8215 | 0.9850 | 0.8959 | 0.2622 | 0.9850 | 0.8739 | 14.28 | 107.52
+
+MLP | alpha=0.01, hidden=[64, 32] | 0.9602 / 0.0010 | 0.8437 | 0.9638 | 0.8998 | 0.2188 | 0.9767 | 0.8817 | 13.30 | 29.50
+
+CIC-IDS2017
+
+Model | Best setting | CV F1 mean / SD | Prec. | Recall | F1 | FPR | AUC | Acc. | Fit s | Pred. ms
+
+SVM | C=10 | 0.9874 / 0.0013 | 0.9843 | 0.9959 | 0.9901 | 0.0032 | 0.9992 | 0.9966 | 1.77 | 469.94
+
+Naive Bayes | smooth=1e-05 | 0.5204 / 0.0071 | 0.3615 | 0.9826 | 0.5286 | 0.3521 | 0.8611 | 0.7044 | 0.75 | 51.29
+
+Logistic Regression | C=1 | 0.9207 / 0.0015 | 0.8761 | 0.9773 | 0.9239 | 0.0280 | 0.9945 | 0.9729 | 2.32 | 31.71
+
+Decision Tree | depth=20 | 0.9881 / 0.0006 | 0.9855 | 0.9958 | 0.9907 | 0.0030 | 0.9972 | 0.9968 | 0.87 | 17.17
+
+Random Forest | leaf=3 | 0.9895 / 0.0014 | 0.9949 | 0.9903 | 0.9926 | 0.0010 | 0.9999 | 0.9975 | 1.94 | 33.80
+
+Deep MLP | lr=0.001 | 0.9807 / 0.0040 | 0.9813 | 0.9933 | 0.9873 | 0.0038 | 0.9996 | 0.9957 | 3.05 | 21.90
+
+Residual net | lr=0.001 | 0.9761 / 0.0106 | 0.9792 | 0.9937 | 0.9864 | 0.0043 | 0.9995 | 0.9954 | 2.72 | 22.99
+
+1D CNN | lr=0.001 | 0.9807 / 0.0029 | 0.9941 | 0.9817 | 0.9879 | 0.0012 | 0.9994 | 0.9959 | 6.37 | 65.80
+
+PhiUSIIL
+
+Model | Best setting | CV F1 mean / SD | Prec. | Recall | F1 | FPR | AUC | Acc. | Fit s | Pred. ms
+
+SVM | C=10 | 0.9998 / 0.0001 | 0.9999 | 0.9998 | 0.9999 | 0.0000 | 1.0000 | 0.9999 | 1.03 | 274.79
+
+Naive Bayes | smooth=1e-09 | 0.9986 / 0.0001 | 0.9961 | 0.9997 | 0.9979 | 0.0029 | 0.9989 | 0.9982 | 0.45 | 59.33
+
+Logistic Regression | C=1 | 0.9999 / 0.0001 | 0.9999 | 0.9998 | 0.9998 | 0.0001 | 1.0000 | 0.9999 | 0.49 | 41.64
+
+Decision Tree | depth=10 | 0.9997 / 0.0001 | 0.9999 | 0.9998 | 0.9999 | 0.0000 | 0.9999 | 0.9999 | 0.26 | 28.98
+
+Random Forest | leaf=1 | 1.0000 / 0.0000 | 1.0000 | 0.9997 | 0.9999 | 0.0000 | 1.0000 | 0.9999 | 0.73 | 30.88
+
+Deep MLP | lr=0.001 | 0.9999 / 0.0000 | 0.9999 | 0.9998 | 0.9999 | 0.0000 | 1.0000 | 0.9999 | 2.87 | 22.42
+
+Residual net | lr=0.0003 | 0.9997 / 0.0001 | 0.9998 | 0.9997 | 0.9997 | 0.0001 | 1.0000 | 0.9998 | 2.72 | 24.97
+
+1D CNN | lr=0.001 | 0.9999 / 0.0001 | 0.9999 | 0.9999 | 0.9999 | 0.0000 | 1.0000 | 1.0000 | 5.26 | 57.64
+
+Prediction milliseconds are normalized to 10,000 records. FPR and all performance entries are fractions. Fit time is the selected estimator refit, not total search time. UNSW uses five grouped folds; CIC and PhiUSIIL use three stratified folds. Search times remain in the notebook tables; full UNSW candidate results are also saved. A displayed 1.0000 is rounding, not proof of perfect population performance.
+
+VI. Results
+
+A. Binary classification
+
+Table II reports all binary models and the key selection/evaluation fields. On UNSW, Histogram boosting is selected by training CV and obtains test F1 0.8959, recall 98.50% and FPR 26.22%. The official train/test change is much larger than the CV spread alone might suggest. This is consistent with the difference between a training-fold comparison and an independently prepared test partition. The official benchmark also contains known repeated vectors; overlap-free scores in the notebook provide a supplementary view without replacing the required test.
+
+The selected within-CIC model is Random Forest, with test F1 0.9926 and FPR 0.10%. In contrast, Gaussian Naive Bayes produces substantially more false alerts in this feature representation. The strong tree and margin results indicate separability within this cleaned, randomly split dataset; they do not establish performance on a new network. The deep models are competitive but do not justify discarding simpler models solely because they use more layers. Their small search spaces and fixed 12-epoch budgets also limit broad claims about neural architectures.
+
+PhiUSIIL's CV-selected Random Forest obtains test F1 0.9999. Its observed false-positive count is 0 on 26,970 legitimate test examples, with 5 missed phishing examples. These extremely strong results are presented with the feature analysis rather than as proof that phishing detection is solved. If a classifier produces no false positives in this test, its true false-positive probability is still uncertain; absence of observed errors is not evidence of zero deployment risk.
+
+Fig. 2. Test metrics of each training-CV-selected model. High recall can coexist with an operationally costly false-positive rate.
+
+B. Rare attacks and rebalancing
+
+Table III compares the imbalance strategies. The UNSW training-CV choice is class weighting, whose official-test macro F1 is 0.4610. The gap between its overall binary result and macro multiclass performance is important: detecting that a flow is unusual is easier than assigning the correct attack category. Analysis recall is 2.36%, and Backdoor recall is 25.21% for the CV-selected strategy. Small support and overlapping measurements are plausible contributors, but the experiment does not isolate their individual causal effects.
+
+The CIC training-CV choice is SMOTE, with test macro F1 0.8239. Undersampling discards substantial majority-class information, which can improve sensitivity to some categories while sharply reducing precision. SMOTE can improve the aggregate balance but creates synthetic feature vectors under local-neighborhood assumptions. It cannot generate new attack behaviors or repair mislabeled measurements. The appropriate interpretation is a comparison under the stated training representation, not a guarantee that resampling will help a different network.
+
+Per-class results show why averages are insufficient. CIC web attacks and Bot flows are harder than several high-volume denial-of-service categories. A perfect recall value for Heartbleed or Infiltration is based on only one held-out observation in each category, while SQL injection also has one. Such values are too unstable to support population claims. The notebook retains support counts and row-normalized confusion matrices so a reader can distinguish strong evidence from a small denominator.
+
+TABLE III. MULTICLASS IMBALANCE COMPARISON
+
+Dataset / strategy | CV macro F1 | Test prec. | Test recall | Test F1
+
+UNSW / class_weight | 0.5904 | 0.4635 | 0.5781 | 0.4610
+
+UNSW / undersampling | 0.5591 | 0.4591 | 0.5889 | 0.4485
+
+UNSW / smotenc | 0.5697 | 0.5217 | 0.5117 | 0.4745
+
+CIC / Class weights | 0.7891 | 0.8462 | 0.8116 | 0.8190
+
+CIC / Undersampling | 0.3326 | 0.2793 | 0.8035 | 0.2948
+
+CIC / SMOTE | 0.8376 | 0.8298 | 0.8326 | 0.8239
+
+C. Unsupervised and regression results
+
+Table IV summarizes the normal-only clustering detectors. UNSW K-Means achieves precision 0.5993, recall 0.0239 and F1 0.0459. Its low recall means that most attacks remain near the learned normal representation or below the chosen distance threshold. A low false-alarm rate by itself does not make this detector useful. CIC K-Means also has limited attack coverage, while the phishing detector is stronger under its representation. Different results across tasks show that distance from a centroid is not a universal measure of maliciousness.
+
+PCA reports how much training variance is captured, not how much attack information is retained. Two-dimensional plots can reveal overlap or outlying observations, but apparent visual separation is neither a calibrated decision rule nor a test score. For 2/10/20 components, cumulative variance is 35.7/78.6/94.2% on UNSW, 58.6/87.2/97.5% on CIC, and 37.6/67.2/83.4% on PhiUSIIL. Standardization also changes which directions dominate PCA, so variance explained is conditional on the preprocessing pipeline.
+
+For normal-flow regression, Polynomial has the lowest training-CV log MAE. It obtains normal-test log MAE 0.3047 and byte-scale R-squared 0.1691. Log-scale error limits the influence of large transfers, whereas byte-scale error emphasizes them, so the two views answer different questions. The residual anomaly rule has attack F1 0.4409. This rule needs observed destination bytes after a flow completes and uses an in-sample residual percentile; it is a separate limited signal, not a validated early-warning detector.
+
+TABLE IV. NORMAL-ONLY K-MEANS TEST RESULTS
+
+Dataset | Precision | Recall | F1 | FPR
+
+UNSW | 0.5993 | 0.0239 | 0.0459 | 0.0196
+
+CIC | 0.7254 | 0.1370 | 0.2305 | 0.0105
+
+PhiUSIIL | 0.9826 | 0.8803 | 0.9286 | 0.0115
+
+TABLE V. NORMAL-FLOW REGRESSION AND RESIDUAL DETECTION
+
+Model | CV log MAE | Test log MAE | Byte R2 | Attack F1
+
+linear | 0.5670 | 0.5466 | -4.1331 | 0.2353
+
+ridge | 0.5673 | 0.5467 | -4.1307 | 0.2900
+
+lasso | 0.6183 | 0.5690 | -2.7864 | 0.1063
+
+polynomial | 0.3174 | 0.3047 | 0.1691 | 0.4409
+
+D. Transfer and phishing feature analysis
+
+Figure 3 and Table VI compare the same frozen shared-feature model across networks. Primary F1 changes from 0.8343 on UNSW to 0.2494 on CIC, a 58.49-percentage-point decrease. CIC FPR is 65.41% and ROC-AUC is 0.4298. The primary model's target F1 is below the 0.2886 source-majority baseline. The byte-proxy sensitivity also transfers poorly. We do not reverse scores or change thresholds after seeing this result.
+
+The target attack prevalence is 16.87%, compared with 55.06% in the official UNSW test. This changes precision and F1 even when class-conditional behavior is held fixed, which is why recall, FPR and ROC-AUC accompany the comparison. Measured feature shifts include a much lower median packet rate in CIC and durations beyond the UNSW training range. A few shared aggregate fields also produce many matching vectors; those matches need not represent the same physical flow. The supplementary unmatched-vector results are descriptive rather than a substitute target benchmark.
+
+Figure 4 shows that phishing importance ranks URLSimilarityIndex and webpage structure among the leading predictors. A training-validation single-feature screen gives URLSimilarityIndex accuracy 99.69%. The top-ten-feature model obtains test F1 0.9998, versus 0.9999 for the full selected model. Removing five selected derived scores yields F1 0.9996. Thus the supplied benchmark remains easy for this model after the specific ablation, but that does not establish the absence of collection artifacts or leakage in other features.
+
+The ranking and reduced-feature comparison are selected from training information; validation and test results are displayed separately. Impurity importance can favor features that offer many possible splits and can divide importance between correlated variables. UNSW therefore also includes permutation importance on a separate grouped training holdout, using a fresh interpretive fit with the selected settings. Neither importance method establishes causality, and a feature that is predictive in one collection may be unavailable or unreliable in deployment.
+
+TABLE VI. FROZEN-MODEL TRANSFER
+
+Variant / test | F1 | Recall | FPR | AUC
+
+Primary / UNSW | 0.8343 | 0.9495 | 0.4003 | 0.8554
+
+Primary / CIC | 0.2494 | 0.6018 | 0.6541 | 0.4298
+
+Byte proxy / UNSW | 0.8964 | 0.9509 | 0.2091 | 0.9708
+
+Byte proxy / CIC | 0.2896 | 0.7600 | 0.7079 | 0.5578
+
+Fig. 3. F1 of the same frozen model on source and target tests. Byte-proxy results retain unresolved measurement differences.
+
+Fig. 4. Top ten phishing inputs ranked by the training-fitted Random Forest. Encoded TLD contributions are summed; importance is predictive association, not causality.
+
+VII. Discussion
+
+A. Operational alert budgets
+
+A tolerable false-positive rate cannot be specified without an alert budget, traffic volume, base rate, aggregation policy and investigation cost. As an illustrative scenario, consider 10 million flows per day with 0.1% attacks. There are then 9,990,000 benign flows and 10,000 attacks. Expected false alerts equal FPR multiplied by benign flows, while expected detected attacks equal recall multiplied by attack flows. These are extrapolations under unchanged class-conditional rates, not forecasts that the benchmark rates will persist.
+
+A budget of 1,000 false alerts per day would require FPR below approximately 0.0001001, or 0.01001%, in that scenario. Even the strong within-CIC forest exceeds this illustrative budget at its benchmark threshold. The cross-network model exceeds it by a much larger margin. Consequently, model choice based on F1 alone does not solve the operational problem. A threshold should be selected on representative validation data for a stated recall/alert-cost objective, followed by a separate final test; our study does not retune a threshold using the reported test outcomes.
+
+Zero phishing false positives also need qualification; here the evaluation unit is a URL, not a network flow. An approximate rule-of-three upper 95% bound is 3 divided by the number of benign test cases when no events are observed under an independent-binomial assumption. Correlated pages and shared domains can make that independence assumption optimistic. Alerts should additionally be deduplicated or correlated at an incident level before estimating analyst workload. A per-flow alert count and a count of independent security incidents are not the same operational quantity.
+
+TABLE VII. ILLUSTRATIVE DAILY NETWORK-FLOW ALERT SCENARIO
+
+Selected model | False alerts/day | Detected attacks/day
+
+UNSW | 2,619,000 | 9,850
+
+CIC | 10,334 | 9,903
+
+Frozen transfer | 6,534,465 | 6,018
+
+B. Robustness and limitations
+
+An adaptive attacker may modify timing, packet counts, payload sizes or webpage structure while preserving a malicious objective. Our experiment does not implement or measure an evasion attack, so robustness against such modifications remains unknown. Feature-perturbation tests should respect feasible protocol and application behavior. Arbitrary edits to a tabular row can produce an impossible flow and therefore overstate or understate the practical threat. Independent signals and analyst review are prudent complements to a benchmark classifier.
+
+The next technical priority is a common extraction procedure for both network datasets, followed by clearly separated source training, target validation and final target testing. This would reduce known measurement ambiguity and allow adaptation to be evaluated honestly. Chronological partitions and domain-grouped phishing splits would test other forms of shift. They should be designed before opening their test outcomes, rather than chosen after inspecting which split gives the strongest score. Monitoring drift and investigating false alerts are continuing requirements, not one-time preprocessing steps.
+
+Several limitations restrict the current claims. The model grids are small, the neural models use only 12 epochs, and different datasets use different training sample sizes. Exact duplicate removal does not eliminate near-duplicate campaigns. Official UNSW overlap remains, and random CIC/phishing holdouts may share environmental conditions with training. The transfer experiment changes both network and extractor and cannot identify their separate effects. The phishing target is unusually separable through supplied features. Regression thresholds are based on fitted residuals. No online throughput, delayed labeling, analyst triage or adversarial robustness test is performed.
+
+Reproducibility checks address software and record consistency rather than all threats to validity. The final combined notebook executes fresh searches and fits in the local Anaconda environment, and its outputs are stored separately from the handoff. Seeds, split rules, input hashes, winning parameters and metrics are retained. Independent handoff checks reconciled predictions and tables before integration; some refitted models differed across runtimes. A fixed seed is not a guarantee of bitwise equality across operating systems and numerical libraries. Clean Colab/Kaggle execution is not claimed by the local run.
+
+VIII. Conclusion and Future Work
+
+The project completes an end-to-end comparison of intrusion and phishing classifiers, multiclass imbalance treatments, PCA, normal-only clustering and destination-byte regression. The selected within-dataset models perform well on CIC and PhiUSIIL, but UNSW rare categories remain difficult. Most importantly, the primary UNSW-trained common-feature model transfers poorly to CIC. These findings distinguish benchmark success from the broader claim that a detector can be trusted on a different network.
+
+The evidence supports using multiple complementary evaluations. Report FPR and class support alongside F1, inspect suspiciously predictive features, preserve training/test boundaries, and compare frozen models across datasets. Future work should align extraction semantics, introduce chronological and domain-grouped holdouts, calibrate thresholds against an explicit validation alert budget, and test feasible evasions. Those steps would strengthen deployment evidence. The current results should be treated as reproducible offline measurements with stated limits, not as an automatic-blocking recommendation.
+
+References
+
+[1] M. Ring, S. Wunderlich, D. Scheuring, D. Landes, and A. Hotho, A survey of network-based intrusion detection data sets, Computers & Security, 2019. doi: 10.1016/j.cose.2019.06.005. https://arxiv.org/abs/1903.02460
+
+[2] D. Arp et al., Dos and Don'ts of Machine Learning in Computer Security, in Proc. 31st USENIX Security Symposium, 2022, pp. 3971-3988. https://www.usenix.org/conference/usenixsecurity22/presentation/arp
+
+[3] F. Pendlebury, F. Pierazzi, R. Jordaney, J. Kinder, and L. Cavallaro, TESSERACT: Eliminating Experimental Bias in Malware Classification across Space and Time, in Proc. 28th USENIX Security Symposium, 2019, pp. 729-746. https://www.usenix.org/conference/usenixsecurity19/presentation/pendlebury
+
+[4] A. Prasad and S. Chandra, PhiUSIIL: A diverse security profile empowered phishing URL detection framework based on similarity index and incremental learning, Computers & Security, 2024, Art. no. 103545. doi: 10.1016/j.cose.2023.103545. https://doi.org/10.1016/j.cose.2023.103545
+
+[5] N. Moustafa and J. Slay, UNSW-NB15: a comprehensive data set for network intrusion detection systems (UNSW-NB15 network data set), in Proc. MilCIS, 2015. doi: 10.1109/MilCIS.2015.7348942. Dataset documentation accessed Nov. 25, 2026. https://research.unsw.edu.au/projects/unsw-nb15-dataset
+
+[6] N. Moustafa and J. Slay, The evaluation of Network Anomaly Detection Systems: Statistical analysis of the UNSW-NB15 data set and the comparison with the KDD99 data set, Information Security Journal: A Global Perspective, 2016. doi: 10.1080/19393555.2015.1125974. https://research.unsw.edu.au/projects/unsw-nb15-dataset
+
+[7] I. Sharafaldin, A. H. Lashkari, and A. A. Ghorbani, Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization, in Proc. ICISSP, 2018. doi: 10.5220/0006639801080116. Dataset documentation accessed Nov. 25, 2026. https://www.unb.ca/cic/datasets/ids-2017.html
+
+[8] A. H. Lashkari et al., CICFlowMeter, BasicFlow.java and PacketReader.java, source implementation and UNB application documentation, accessed Nov. 25, 2026. https://github.com/ahlashkari/CICFlowMeter
+
+[9] A. Prasad and S. Chandra, PhiUSIIL Phishing URL (Website), UCI Machine Learning Repository, dataset 967, 2024, CC BY 4.0, accessed Nov. 25, 2026. https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset
+
+Author Contributions
+
+Responsibilities represented by the delivered project
+
+Member | Artifacts and responsibilities
+
+Yabiel J Vazquez | CIC and phishing experiments, shared repository, cross-dataset experiment, final notebook/report integration.
+
+Erick Reyes | UNSW preparation and EDA, classifiers, multiclass strategies, PCA/K-Means, regression, original tests and result handoff.

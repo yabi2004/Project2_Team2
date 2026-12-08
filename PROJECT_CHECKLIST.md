@@ -17,11 +17,11 @@ Team: Yabiel J Vazquez and Erick Reyes. Team number: 2.
 
 - [x] Add team number: 2, confirmed in the handoff.
 - [x] Implement the agreed photo-based model scope; retain the additional completed UNSW models.
-- [ ] Rename the repository to `Project2_Team2` before submission.
-- [ ] Invite Erick; both members contribute through their own accounts.
+- [x] Rename the repository to `Project2_Team2` before submission.
+- [ ] Confirm Erick has accepted repository access; both members contribute through their own accounts.
 - [x] Assemble `notebooks/Project2_Team2.ipynb` with all nine sections and fresh execution outputs.
 - [x] Add a short results summary and 1–2-sentence EDA interpretations required by the handout.
-- [x] Write the nine-page IEEE-style report with a 166-word abstract and at least four research references.
+- [x] Write the 11-page IEEE-style report with a 166-word abstract, fourteen references and a final contribution table.
 - [x] Answer the discussion questions: difficult attacks, alert budget, cross-network transfer and evasion/robustness.
 - [x] Add the contribution statement at the end of the report.
 - [ ] Verify execution in a clean Colab/Kaggle environment; local Anaconda execution is complete.

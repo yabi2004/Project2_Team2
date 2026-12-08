@@ -8,9 +8,21 @@ from reportlab.lib.enums import TA_CENTER,TA_JUSTIFY
 from reportlab.lib import colors
 from reportlab.graphics.shapes import Drawing,Rect,String,Line
 from reportlab.graphics import renderPDF
-from pypdf import PdfReader
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from pypdf import PdfReader, PdfWriter
+from report_research_analysis import analyze
 
 ROOT=Path(__file__).resolve().parents[1]
+# Embed the installed Times faces for portable, publication-quality text.
+font_root=Path('C:/Windows/Fonts')
+for face,file in [('Times-Roman','times.ttf'),('Times-Bold','timesbd.ttf'),('Times-Italic','timesi.ttf'),('Times-BoldItalic','timesbi.ttf')]:
+    if not (font_root/file).exists():
+        raise FileNotFoundError('Report build requires embeddable Times New Roman fonts: '+str(font_root/file))
+    pdfmetrics.registerFont(TTFont(face,str(font_root/file)))
+pdfmetrics.registerFontFamily('Times-Roman',normal='Times-Roman',bold='Times-Bold',italic='Times-Italic',boldItalic='Times-BoldItalic')
+from reportlab import rl_config
+rl_config.canvas_basefontname='Times-Roman'
 parser=argparse.ArgumentParser();parser.add_argument('--preview',action='store_true')
 parser.add_argument('--pdftoppm',default=shutil.which('pdftoppm'),help='Optional Poppler executable for matching PNG figures')
 args=parser.parse_args()
@@ -52,6 +64,10 @@ pos=next(int(r['held_out_test_20pct']) for r in phi_split if r['label']=='Phishi
 variants=rows(base['phishing']/'feature_subset_comparison.csv')
 screen=rows(base['phishing']/'single_feature_screen.csv')
 values={}
+research=analyze()
+values.update(STANDARDIZED_F1=f'{research["prevalence_sensitivity"]["source_rates_target_prevalence_f1"]:.4f}',
+              PREVALENCE_PP=f'{100*research["prevalence_sensitivity"]["prevalence_component"]:.2f}',
+              REMAINING_PP=f'{100*research["prevalence_sensitivity"]["remaining_component"]:.2f}')
 for key,label in [('unsw','UNSW'),('cic','CIC'),('phishing','PHISH')]:
     path=base[key]/('unsupervised/pca_variance.csv' if key=='unsw' else 'pca_variance.csv')
     if args.preview and not path.exists():path=FINAL/key/'pca_variance.csv'
@@ -80,17 +96,18 @@ styles={
  'abstract':ParagraphStyle('abstract',fontName='Times-Bold',fontSize=9,leading=10.8,alignment=TA_JUSTIFY,spaceAfter=8),
  'heading':ParagraphStyle('heading',fontName='Times-Bold',fontSize=10,leading=12,alignment=TA_CENTER,spaceBefore=10,spaceAfter=6,keepWithNext=True),
  'sub':ParagraphStyle('sub',fontName='Times-Italic',fontSize=10,leading=12,spaceBefore=7,spaceAfter=4,keepWithNext=True),
- 'title':ParagraphStyle('title',fontName='Times-Roman',fontSize=22,leading=25,alignment=TA_CENTER,spaceAfter=8),
+ 'title':ParagraphStyle('title',fontName='Times-Roman',fontSize=20,leading=23,alignment=TA_CENTER,spaceAfter=8),
  'author':ParagraphStyle('author',fontName='Times-Roman',fontSize=11,leading=13,alignment=TA_CENTER,spaceAfter=4),
  'caption':ParagraphStyle('caption',fontName='Times-Roman',fontSize=8,leading=9.5,spaceBefore=4,spaceAfter=7),
  'table':ParagraphStyle('table',fontName='Times-Roman',fontSize=7.4,leading=8.5),
+ 'tablehead':ParagraphStyle('tablehead',fontName='Times-Bold',fontSize=7.4,leading=8.5),
  'ref':ParagraphStyle('ref',fontName='Times-Roman',fontSize=8.5,leading=10,leftIndent=12,firstLineIndent=-12,spaceAfter=5),
 }
 def P(s,style='body'):return Paragraph(html.escape(substitute(s)),styles[style])
 story=[];plain=[]
 def add(s,style='body'):story.append(P(s,style));plain.append(substitute(s))
 def table(caption,data,widths):
-    wrapped=[[P(str(c),'table') for c in row] for row in data]
+    wrapped=[[P(str(c),'tablehead' if i==0 else 'table') for c in row] for i,row in enumerate(data)]
     t=Table(wrapped,colWidths=widths,repeatRows=1,hAlign='CENTER')
     t.setStyle(TableStyle([('LINEABOVE',(0,0),(-1,0),.6,colors.black),('LINEBELOW',(0,0),(-1,0),.4,colors.black),
                           ('LINEBELOW',(0,-1),(-1,-1),.6,colors.black),('VALIGN',(0,0),(-1,-1),'TOP'),
@@ -146,7 +163,44 @@ def compact_params(raw):
     return ', '.join(f'{keys.get(k,k)}={v}' for k,v in obj.items())
 
 def insert(kind):
-    if kind=='DATA_TABLE':
+    if kind=='BINARY_NARRATIVE_END':
+        insert('FIG_BINARY')
+        insert('BINARY_TABLES')
+    elif kind=='MULTICLASS_AND_PERCLASS':
+        insert('MULTICLASS_TABLE')
+        data=[['UNSW class','n','Prec.','Recall','F1']]
+        for r in per:
+            if r['strategy']==uw['strategy']:
+                data.append([r['attack_cat'],r['support'],fmt(r['precision']),fmt(r['recall']),fmt(r['f1'])])
+        table('TABLE IV. CLASS-WEIGHTED RANDOM FOREST: OFFICIAL UNSW TEST',data,[76,38,46,46,46])
+    elif kind=='RESEARCH_ANALYSIS':
+        d=Drawing(252,160); left=35;right=244;bottom=35;top=132
+        for v in [0,.25,.5,.75,1]:
+            y=bottom+(top-bottom)*v
+            d.add(Line(left,y,right,y,strokeColor=colors.HexColor('#dddddd'),strokeWidth=.4))
+            d.add(String(left-5,y-2,f'{v:.2f}',textAnchor='end',fontName='Times-Roman',fontSize=7))
+        vals=research['prevalence_sensitivity']
+        nums=[vals['source_observed_f1'],vals['source_rates_target_prevalence_f1'],vals['target_observed_f1']]
+        for i,(value,name) in enumerate(zip(nums,['Source','Reweighted','Target'])):
+            x=left+17+i*70
+            d.add(Rect(x,bottom,36,(top-bottom)*value,fillColor=colors.HexColor(['#1c577a','#71826b','#a65127'][i]),strokeColor=None))
+            d.add(String(x+18,bottom+(top-bottom)*value+5,f'{value:.4f}',textAnchor='middle',fontName='Times-Roman',fontSize=8))
+            d.add(String(x+18,bottom-12,name,textAnchor='middle',fontName='Times-Roman',fontSize=8))
+        d.add(String(35,147,'Primary frozen model: F1',fontName='Times-Bold',fontSize=9))
+        save_chart(d,5)
+        caption='Fig. 5. Observed source and target F1 with an intermediate analytical reweighting to 16.866% attack prevalence, keeping source recall and FPR fixed. The middle bar is calculated, not a new model evaluation.'
+        story.append(KeepTogether([d,P(caption,'caption')]));plain.append(caption)
+        data=[['Operating point','TN','FP','FN','TP']]
+        for r in research['confusion_and_intervals']:
+            data.append([r['label'],*[f'{r[k]:,}' for k in ['tn','fp','fn','tp']]])
+        table('TABLE VIII. HELD-OUT CONFUSION COUNTS',data,[76,44,44,44,44])
+        add('UNSW full is histogram boosting; other rows are Random Forest. Transfer rows use the same three-feature model. CIC-within and PhiUSIIL counts are reconstructed from saved rates and supports, not new per-row predictions.','caption')
+        data=[['Operating point','Recall: 95% CI (%)','FPR: 95% CI (%)']]
+        for r in research['confusion_and_intervals']:
+            data.append([r['label'],*[f'{100*r[k][0]:.4f}-{100*r[k][1]:.4f}' for k in ['recall_ci','fpr_ci']]])
+        table('TABLE IX. CONDITIONAL WILSON INTERVALS',data,[76,88,88])
+        add('Two-sided 95% intervals conditional on fixed fits and independent rows. Dependence, retraining variation, model selection, and distribution shift are not included.','caption')
+    elif kind=='DATA_TABLE':
         table('TABLE I. DATA AND MODEL-TRAINING SCOPE',[
             ['Dataset','Input / cleaned','Model training','Test'],['UNSW','175,341 + 82,332','175,341; SVM/k-NN 10,000','82,332'],
             ['CIC','2,830,743 / 2,519,404','30,000 binary','100,000'],['PhiUSIIL','235,795 / 234,562','30,000','46,913']],[40,75,77,60])
@@ -175,20 +229,20 @@ def insert(kind):
     elif kind=='ANOMALY_TABLE':
         data=[['Dataset','Precision','Recall','F1','FPR']]
         for label,r in [('UNSW',km_unsw),('CIC',km_cic),('PhiUSIIL',km_phi)]:data.append([label,*[fmt(r[k]) for k in ['precision','recall','f1','false_positive_rate']]])
-        table('TABLE IV. NORMAL-ONLY K-MEANS TEST RESULTS',data,[52,50,50,50,50])
-        table('TABLE V. NORMAL-FLOW REGRESSION AND RESIDUAL DETECTION',
+        table('TABLE V. NORMAL-ONLY K-MEANS TEST RESULTS',data,[52,50,50,50,50])
+        table('TABLE VI. NORMAL-FLOW REGRESSION AND RESIDUAL DETECTION',
               [['Model','CV log MAE','Test log MAE','Byte R2','Attack F1']]+[[r['model'],fmt(r['cv_log_mae']),fmt(r['normal_test_mae_log']),fmt(r['normal_test_r2_bytes']),fmt(r['residual_attack_f1'])] for r in reg],[52,50,50,50,50])
     elif kind=='TRANSFER_TABLE':
         data=[['Variant / test','F1','Recall','FPR','AUC']]
         for r in transfer:data.append([('Primary' if r['variant'].startswith('packet') else 'Byte proxy')+' / '+('UNSW' if r['dataset'].startswith('UNSW') else 'CIC'),*[fmt(r[k]) for k in ['f1','recall','false_positive_rate','roc_auc']]])
-        table('TABLE VI. FROZEN-MODEL TRANSFER',data,[80,43,43,43,43])
+        table('TABLE VII. FROZEN-MODEL TRANSFER',data,[80,43,43,43,43])
         chart(['Primary','Byte proxy'],[(label,[f(next(r['f1'] for r in transfer if r['variant']==variant and r['dataset'].startswith(prefix))) for variant in ['packet_duration_primary','with_byte_proxies_sensitivity']]) for label,prefix in [('UNSW','UNSW'),('CIC','CIC')]],'Fig. 3. F1 of the same frozen model on source and target tests. Byte-proxy results retain unresolved measurement differences.')
         importance_chart()
     elif kind=='OPERATIONAL_TABLE':
         data=[['Selected model','False alerts/day','Detected attacks/day']]
         for key,label in [('unsw','UNSW'),('cic','CIC')]:data.append([label,f'{9990000*f(winners[key]["false_positive_rate"]):,.0f}',f'{10000*f(winners[key]["recall"]):,.0f}'])
         data.append(['Frozen transfer',f'{9990000*f(target["false_positive_rate"]):,.0f}',f'{10000*f(target["recall"]):,.0f}'])
-        table('TABLE VII. ILLUSTRATIVE DAILY NETWORK-FLOW ALERT SCENARIO',data,[80,86,86])
+        table('TABLE X. ILLUSTRATIVE DAILY NETWORK-FLOW ALERT SCENARIO',data,[80,86,86])
     elif kind=='CONTRIBUTIONS':
         add('Author Contributions','sub')
         table('Responsibilities represented by the delivered project',[['Member','Artifacts and responsibilities'],['Yabiel J Vazquez','CIC and phishing experiments, shared repository, cross-dataset experiment, final notebook/report integration.'],['Erick Reyes','UNSW preparation and EDA, classifiers, multiclass strategies, PCA/K-Means, regression, original tests and result handoff.']],[85,167])
@@ -196,29 +250,41 @@ def insert(kind):
 def footer(canvas,doc):
     canvas.saveState();canvas.setFont('Times-Roman',8);canvas.drawCentredString(306,35,str(doc.page));canvas.restoreState()
 left=45;bottom=54;col=252;gap=18;top=738
-first=[Frame(left,top-108,522,108,id='title',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0),
-       Frame(left,bottom,col,top-bottom-118,id='first_left',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0),
-       Frame(left+col+gap,bottom,col,top-bottom-118,id='first_right',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)]
+first=[Frame(left,top-140,522,140,id='title',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0),
+       Frame(left,bottom,col,top-bottom-150,id='first_left',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0),
+       Frame(left+col+gap,bottom,col,top-bottom-150,id='first_right',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)]
 columns=[Frame(left,bottom,col,top-bottom,id='left',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0),
          Frame(left+col+gap,bottom,col,top-bottom,id='right',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)]
 doc=BaseDocTemplate(str(OUT/'Project2_Team2_Report.pdf'),pagesize=(612,792),title=text['title'],author='Yabiel J Vazquez and Erick Reyes')
 doc.addPageTemplates([PageTemplate(id='first',frames=first,onPage=footer,autoNextPageTemplate='columns'),PageTemplate(id='columns',frames=columns,onPage=footer),PageTemplate(id='wide',frames=[Frame(left,bottom,522,top-bottom,id='wide',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0)],onPage=footer)])
-doc.addPageTemplates([PageTemplate(id='references',frames=[Frame(x,top-300,col,300,id=f'refs_{i}',leftPadding=0,rightPadding=0,topPadding=0,bottomPadding=0) for i,x in enumerate([left,left+col+gap])],onPage=footer)])
-add(text['title'],'title');add('Yabiel J Vazquez and Erick Reyes','author');add('Team 2 | Introduction to Machine Learning with Python','author');story.append(FrameBreak())
+doc.addPageTemplates([PageTemplate(id='references',frames=columns,onPage=footer)])
+add(text['title'],'title');add('Yabiel J Vazquez and Erick Reyes','author');add('Universidad Ana G. Mendez | CPEN 470','author');add('yabiel224@email.uagm.edu | ereyes223@email.uagm.edu','author');story.append(FrameBreak())
 add('Abstract - '+text['abstract'],'abstract');add('Index Terms - intrusion detection, phishing, class imbalance, cross-dataset evaluation, reproducibility.','caption')
 for section in text['sections']:
     if section.get('heading'):add(section['heading'],'heading')
     if section.get('subheading'):add(section['subheading'],'sub')
     for p in section.get('paragraphs',[]):add(p)
     if section.get('after') and section['after']!='CONTRIBUTIONS':insert(section['after'])
-story.extend([NextPageTemplate('references'),PageBreak()])
+story.append(Spacer(1,8))
 add('References','heading')
 for ref in text['references']:
     line=f'[{ref["label"]}] '+ref['text']
     story.append(KeepTogether([Paragraph(html.escape(line)+f' <link href="{html.escape(ref["url"],quote=True)}" color="#164b70">Online source</link>.',styles['ref'])]));plain.append(line+' '+ref['url'])
 insert('CONTRIBUTIONS')
 doc.build(story)
-pdf=OUT/'Project2_Team2_Report.pdf';reader=PdfReader(pdf)
+pdf=OUT/'Project2_Team2_Report.pdf'
+# Graphics rendering can introduce a default Helvetica resource even when every
+# drawn label explicitly selects Times. Resolve it to embedded Times as well.
+embedded=PdfWriter(clone_from=pdf)
+for page in embedded.pages:
+    fonts=page['/Resources']['/Font']
+    regular=next(ref for ref in fonts.values() if str(ref.get_object().get('/BaseFont','')).endswith('TimesNewRomanPSMT'))
+    for key,ref in list(fonts.items()):
+        if str(ref.get_object().get('/BaseFont',''))=='/Helvetica':fonts[key]=regular
+temporary=OUT/'report_embedded.tmp.pdf'
+with temporary.open('wb') as handle:embedded.write(handle)
+temporary.replace(pdf)
+reader=PdfReader(pdf)
 metadata={'pages':len(reader.pages),'abstract_words':len(substitute(text['abstract']).split()),'body_words':sum(len(substitute(p).split()) for s in text['sections'] for p in s.get('paragraphs',[])),
           'metrics':values,'preview':args.preview,'pdf_sha256':hashlib.sha256(pdf.read_bytes()).hexdigest()}
 (OUT/'report_build.json').write_text(json.dumps(metadata,indent=2)+'\n',encoding='utf-8')

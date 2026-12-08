@@ -1,0 +1,236 @@
+{
+  "analysis_type": "Post-hoc descriptive calculations on one frozen run; no refitting or threshold selection.",
+  "interval_assumption": "Independent Bernoulli rows conditional on fitted model and fixed partition; not cluster-robust or deployment intervals.",
+  "confusion_and_intervals": [
+    {
+      "label": "UNSW full",
+      "model": "gradient_boosting",
+      "tn": 27300,
+      "fp": 9700,
+      "fn": 679,
+      "tp": 44653,
+      "fpr": 0.26216216216216215,
+      "recall": 0.9850216182828907,
+      "fpr_ci": [
+        0.25770562775057443,
+        0.26666807762307004
+      ],
+      "recall_ci": [
+        0.983861660749038,
+        0.986099380780153
+      ]
+    },
+    {
+      "label": "CIC within",
+      "model": "Random Forest",
+      "tn": 83048,
+      "fp": 86,
+      "fn": 163,
+      "tp": 16703,
+      "fpr": 0.0010344744629152934,
+      "recall": 0.9903355863868137,
+      "fpr_ci": [
+        0.0008378004234001503,
+        0.0012772588051677555
+      ],
+      "recall_ci": [
+        0.9887434254148281,
+        0.991704437143582
+      ]
+    },
+    {
+      "label": "PhiUSIIL",
+      "model": "Random Forest",
+      "tn": 26970,
+      "fp": 0,
+      "fn": 5,
+      "tp": 19938,
+      "fpr": 0.0,
+      "recall": 0.9997492854635712,
+      "fpr_ci": [
+        0.0,
+        0.0001424142284872047
+      ],
+      "recall_ci": [
+        0.9994131775453394,
+        0.9998929051319974
+      ]
+    },
+    {
+      "label": "Transfer source",
+      "model": "Random Forest",
+      "tn": 22190,
+      "fp": 14810,
+      "fn": 2288,
+      "tp": 43044,
+      "fpr": 0.4002702702702703,
+      "recall": 0.9495279272919792,
+      "fpr_ci": [
+        0.3952885602491041,
+        0.40527268666325367
+      ],
+      "recall_ci": [
+        0.9474743305076389,
+        0.9515053440401328
+      ]
+    },
+    {
+      "label": "Transfer target",
+      "model": "Random Forest",
+      "tn": 28756,
+      "fp": 54378,
+      "fn": 6716,
+      "tp": 10150,
+      "fpr": 0.6541006086559049,
+      "recall": 0.6018024427842997,
+      "fpr_ci": [
+        0.6508601812622603,
+        0.6573267953348039
+      ],
+      "recall_ci": [
+        0.5943922118801862,
+        0.6091663104913724
+      ]
+    }
+  ],
+  "rare_categories": [
+    {
+      "category": "Analysis",
+      "support": 677,
+      "precision": 0.006097560975609756,
+      "recall": 0.023633677991137372,
+      "f1": 0.00969403211148137,
+      "correct": 16,
+      "recall_ci": [
+        0.014598854407853882,
+        0.03804403088702253
+      ],
+      "binary_recall": 0.9542097488921714
+    },
+    {
+      "category": "Backdoor",
+      "support": 583,
+      "precision": 0.029149315883402735,
+      "recall": 0.2521440823327616,
+      "f1": 0.05225737646640597,
+      "correct": 147,
+      "recall_ci": [
+        0.21859563151349995,
+        0.2889374582910802
+      ],
+      "binary_recall": 1.0
+    },
+    {
+      "category": "DoS",
+      "support": 4089,
+      "precision": 0.28271186440677964,
+      "recall": 0.20396184886280264,
+      "f1": 0.2369654780508595,
+      "correct": 834,
+      "recall_ci": [
+        0.19189197715986797,
+        0.21658743149585266
+      ],
+      "binary_recall": 0.9985326485693323
+    },
+    {
+      "category": "Exploits",
+      "support": 11132,
+      "precision": 0.795353203473363,
+      "recall": 0.6088753144089113,
+      "f1": 0.6897323700010176,
+      "correct": 6778,
+      "recall_ci": [
+        0.599773919188641,
+        0.6179015936106144
+      ],
+      "binary_recall": 0.9945203018325548
+    },
+    {
+      "category": "Fuzzers",
+      "support": 6062,
+      "precision": 0.2538167938931298,
+      "recall": 0.7020785219399538,
+      "f1": 0.3728427507665353,
+      "correct": 4256,
+      "recall_ci": [
+        0.6904406042275848,
+        0.7134604895666343
+      ],
+      "binary_recall": 0.9056417024084461
+    },
+    {
+      "category": "Generic",
+      "support": 18871,
+      "precision": 0.9997797356828194,
+      "recall": 0.9621111758783318,
+      "f1": 0.9805838351651319,
+      "correct": 18156,
+      "recall_ci": [
+        0.9592917061980424,
+        0.9647425453240746
+      ],
+      "binary_recall": 0.9999470086375921
+    },
+    {
+      "category": "Reconnaissance",
+      "support": 3496,
+      "precision": 0.7854122621564482,
+      "recall": 0.8501144164759725,
+      "f1": 0.8164835164835165,
+      "correct": 2972,
+      "recall_ci": [
+        0.837897758844349,
+        0.8615624963710051
+      ],
+      "binary_recall": 0.9985697940503433
+    },
+    {
+      "category": "Shellcode",
+      "support": 378,
+      "precision": 0.15394794883105425,
+      "recall": 0.9232804232804233,
+      "f1": 0.26389413988657845,
+      "correct": 349,
+      "recall_ci": [
+        0.8919897747078395,
+        0.946054373217612
+      ],
+      "binary_recall": 0.9920634920634921
+    },
+    {
+      "category": "Worms",
+      "support": 44,
+      "precision": 0.3333333333333333,
+      "recall": 0.6590909090909091,
+      "f1": 0.44274809160305345,
+      "correct": 29,
+      "recall_ci": [
+        0.5113914121793823,
+        0.7812418048065555
+      ],
+      "binary_recall": 1.0
+    }
+  ],
+  "prevalence_sensitivity": {
+    "target_prevalence": 0.16866,
+    "source_observed_f1": 0.8342992266392728,
+    "source_rates_target_prevalence_f1": 0.48414483188417606,
+    "target_observed_f1": 0.24940413298277514,
+    "prevalence_component": 0.35015439475509674,
+    "remaining_component": 0.23474069890140092,
+    "all_attack_target_f1": 0.2886382694710181,
+    "interpretation": "Sequential accounting at fixed source recall/FPR; not a causal decomposition."
+  },
+  "phishing_zero_fp_upper_one_sided_95": 0.00011107029670143209,
+  "input_sha256": {
+    "results\\final\\unsw\\test\\comparison.csv": "50582d218dc2f16670404254920e0aa43682a762445df927b98d69304df04e70",
+    "results\\final\\cic\\binary_comparison.csv": "4f9af005c86e346260cc21cc5e75507f9f298e0690646277f32b4f67498d64d0",
+    "results\\final\\phishing\\binary_comparison.csv": "4d8728683bc644b42a37f83fdcc6dfcc29b12ddb79c54fed08027d2d09b2d267",
+    "results\\final\\phishing\\split_counts.csv": "334f2ce255f34d60fcca2f42b6b96ca84647546ac8b4abfdfd89e6b9a2415107",
+    "results\\final\\transfer\\comparison.csv": "154649dcac3c45e56f404c14baae707e055d2bac939ab1e8d06e36bf40f31d8e",
+    "results\\final\\unsw\\multiclass\\test\\per_class_test.csv": "8a629a4e5d713ca118b245f6d756f8bcd63cb4dd51d5874dcadf0d527916d4d3",
+    "results\\final\\unsw\\binary_errors_by_category.csv": "9fb95bd0a3d4c0274dd401ad358eb0e37f69154054d055928116a7f01cddca4b",
+    "results\\final\\cic\\per_class_metrics.csv": "7bfd88909ccd977c355193dca3dce464dad5b789c586dc0e8db1bb154cdd090d"
+  }
+}
