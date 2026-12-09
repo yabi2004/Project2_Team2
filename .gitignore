@@ -24,3 +24,5 @@ __pycache__/
 .ipynb_checkpoints/
 *.joblib
 *.log
+/figures/**/*.pdf
+/figures/**/*.csv
