@@ -1,4 +1,0 @@
-strategy,mode,training_rows,folds,best_parameters,cv_macro_f1_mean,cv_macro_f1_std,search_and_refit_seconds
-class_weight,final,175341,5,{'model__min_samples_leaf': 5},0.5902580145541148,0.00903549979706741,88.34807675005868
-undersampling,final,175341,5,{'model__min_samples_leaf': 1},0.559802546738261,0.00892177446706105,19.278682208037935
-smotenc,final,175341,5,{'model__min_samples_leaf': 1},0.5683092367037632,0.01049132601738311,117.59249066701159

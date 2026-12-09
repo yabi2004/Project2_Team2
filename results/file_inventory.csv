@@ -1,9 +1,0 @@
-file,bytes,rows,features
-Wednesday-workingHours.pcap_ISCX.csv,225166395,692703,77
-Tuesday-WorkingHours.pcap_ISCX.csv,135078995,445909,77
-Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv,52023263,170366,77
-Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv,83102436,288602,77
-Monday-WorkingHours.pcap_ISCX.csv,176927918,529918,77
-Friday-WorkingHours-Morning.pcap_ISCX.csv,58316725,191033,77
-Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv,76906168,286467,77
-Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv,77123859,225745,77

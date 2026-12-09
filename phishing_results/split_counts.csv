@@ -1,3 +1,0 @@
-label,training_pool_80pct,model_training_sample,validation_sample,held_out_test_20pct
-Legitimate,107880,17247,17247,26970
-Phishing,79769,12753,12753,19943
