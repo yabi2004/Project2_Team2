@@ -25,8 +25,10 @@ Team: Yabiel J Vazquez and Erick Reyes. Team number: 2.
 - [x] Answer the discussion questions: difficult attacks, alert budget, cross-network transfer and evasion/robustness.
 - [x] Add the contribution statement at the end of the report.
 - [ ] Verify execution in a clean Colab/Kaggle environment; local Anaconda execution is complete.
-- [ ] Prepare 10–12 presentation slides, exported as PDF.
+- [x] Complete the presentation (confirmed by the team December 8, 2026; presentation file not reviewed here).
 - [ ] Prepare a live or recorded prediction demo and rehearse the presentation.
 - [ ] Share repository access with the instructor and check the final submission.
 
 The final notebook includes the five photo-required classifiers and three distinct deep architectures on CIC and phishing. Erick's UNSW work additionally supplies k-NN, gradient boosting, an MLP and the four regression models. The final report and notebook use fresh outputs under `results/final/`; the original handoff results remain available separately.
+
+The report and poster are submitted separately. Their local copies are preserved but excluded from the current GitHub tree.

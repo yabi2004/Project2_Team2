@@ -37,3 +37,7 @@ data_audit.json
 *.pyc
 Thumbs.db
 .DS_Store
+
+# Documents submitted separately; retain local copies.
+/report/
+/output/

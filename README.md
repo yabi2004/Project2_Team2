@@ -4,11 +4,11 @@
 
 Network intrusion detection with UNSW-NB15 and CIC-IDS2017, cross-dataset transfer, and phishing detection with PhiUSIIL.
 
-## Final notebook and report
+## Final notebook
 
 - [Project2_Team2.ipynb](notebooks/Project2_Team2.ipynb): the complete nine-section notebook, with fresh model searches, saved outputs and separate model subsections.
 - [Browser-readable notebook](notebooks/Project2_Team2.html): the same executed results without starting a kernel.
-- [Written report](report/Project2_Team2_Report.pdf): 11 pages in a two-column IEEE-style layout, with a 166-word abstract, five figures, ten tables, fourteen references and a final contribution table.
+- The written report and poster are submitted separately and are not included in this repository. The team has completed the presentation.
 - [Final results](results/final/) and [verification record](docs/verification/final_delivery_checks.json).
 
 The full local Anaconda run completed in about 48 minutes. All 36 code cells, 453 delivery checks, 38 research-report checks and 11 pipeline tests passed; the report was reviewed page by page. See [the delivery review](docs/FINAL_DELIVERY_REVIEW.md).
@@ -76,11 +76,13 @@ The primary transfer model's F1 falls from **0.8343 on UNSW to 0.2494 on CIC**; 
 
 ## Repository requirements
 
-See [the repository audit](REPOSITORY_REQUIREMENTS.md) for the handout requirements and current status. The final notebook and report are included; slides, the demo and submission/access checks remain.
+See [the repository audit](REPOSITORY_REQUIREMENTS.md) for the handout requirements and current status. The final notebook is included; the report and poster are submitted separately. Presentation completion was confirmed by the team on December 8, 2026.
 
 ## Remaining work
 
-See [PROJECT_CHECKLIST.md](PROJECT_CHECKLIST.md). The report is in [report/](report/); the presentation will go in [slides/](slides/). A clean Colab/Kaggle execution remains unverified; the completed execution used local Anaconda with the documented input files.
+See [PROJECT_CHECKLIST.md](PROJECT_CHECKLIST.md). Demo/rehearsal and submission/access checks remain unverified. A clean Colab/Kaggle execution remains unverified; the completed execution used local Anaconda with the documented input files.
+
+Report-building and report-verification scripts require the separately retained local `report/` files. Saved verification records describe the completed checks before the documents were removed from the repository; those report checks cannot run from a clone without the separate report files.
 
 ## Sources
 
